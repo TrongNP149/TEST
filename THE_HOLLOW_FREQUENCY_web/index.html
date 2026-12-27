@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#050607">
+  <meta name="description" content="The Hollow Frequency — an offline first-person psychological horror game in three chapters.">
+  <title>THE HOLLOW FREQUENCY</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.min.css">
+</head>
+<body>
+  <main id="shell">
+    <canvas id="game-canvas" width="1280" height="720" aria-label="The Hollow Frequency game view"></canvas>
+    <div id="vignette"></div>
+    <div id="grain"></div>
+    <div id="scanlines"></div>
+
+    <div id="hud" hidden>
+      <section id="h-objective" class="h-card">
+        <div class="h-label">CASE OBJECTIVE</div>
+        <div id="h-obj" class="h-obj"></div>
+        <div id="h-sub" class="h-sub"></div>
+      </section>
+      <section class="h-place">
+        <div id="h-area"></div>
+        <div id="h-clock"></div>
+      </section>
+      <div id="h-countdown" hidden></div>
+      <div id="h-eye" hidden><span></span><i><b id="h-eye-fill"></b></i></div>
+      <section class="h-left">
+        <div id="h-status">BREATHING NORMAL</div>
+        <div class="h-row"><span>STAMINA</span><i class="bar"><b id="h-stamina"></b></i></div>
+        <div class="h-row"><span>NOISE</span><i id="h-noise" class="pips"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i></div>
+        <div id="h-stance">STANDING</div>
+      </section>
+      <section class="h-right">
+        <div class="h-row"><span id="h-light">LIGHT ON</span><i class="bar"><b id="h-battery"></b></i></div>
+        <div class="h-row"><span>BOTTLES [G]</span><i id="h-bottles" class="bottles"><b></b><b></b><b></b></i></div>
+        <div class="h-keys">C crouch · F light · M map · TAB journal · ESC menu</div>
+      </section>
+      <div id="h-prompt" hidden><kbd>E</kbd><span id="h-prompt-text"></span><i id="h-hold"><b></b></i></div>
+      <div id="h-cross"></div>
+      <div id="h-toast" role="status"></div>
+      <div id="h-map" hidden><header>FACILITY SCHEMATIC <span>M</span></header><canvas id="map-canvas" width="384" height="352"></canvas></div>
+      <div id="h-locker" hidden>
+        <div id="h-locker-text">HIDDEN. LISTEN.</div>
+        <div class="h-row"><span>BREATH [SPACE]</span><i class="bar wide"><b id="h-breath"></b></i></div>
+        <div class="h-row"><span>IT SENSES YOU</span><i class="bar wide danger"><b id="h-exposure"></b></i></div>
+        <small>E — step out</small>
+      </div>
+    </div>
+    <div id="flash"></div>
+
+    <section class="screen" data-screen="menu">
+      <header class="brand">NIGHT SIGNALS <span>/ INCIDENT 09</span></header>
+      <div class="menu-column">
+        <p class="kicker">A FIRST-PERSON PSYCHOLOGICAL HORROR GAME</p>
+        <h1><span>THE HOLLOW</span><em>Frequency</em></h1>
+        <nav class="menu">
+          <button id="m-continue" hidden>Continue <small id="m-continue-info"></small></button>
+          <button id="m-new" data-open="chapters" disabled>Loading station…</button>
+          <button data-open="howto">How to play</button>
+          <button data-open="settings">Settings</button>
+          <button data-open="credits">Credits</button>
+          <button data-open="quit">Quit game</button>
+        </nav>
+      </div>
+      <footer><span>Headphones recommended. Contains flashing images and sudden loud sounds — both can be reduced in Settings.</span><span id="m-build"></span></footer>
+    </section>
+
+    <section class="screen archive" data-screen="chapters" aria-labelledby="ch-heading">
+      <div id="ch-backdrop" aria-hidden="true"><img id="ch-bg" alt=""><i class="shade"></i><i class="static"></i></div>
+      <div class="archive-body">
+        <header><p class="kicker">CLASSIFIED / INCIDENT 09</p><h2 id="ch-heading">Incident archive</h2></header>
+        <article id="ch-detail" aria-live="polite">
+          <p class="kicker" id="ch-code"></p>
+          <h3 id="ch-title"></h3>
+          <p id="ch-state" class="stamp"></p>
+          <p id="ch-hook"></p>
+          <p id="ch-record" class="note-line"></p>
+          <div class="row">
+            <button class="btn" id="ch-start">Start chapter</button>
+            <button class="btn ghost" id="ch-continue">Continue checkpoint</button>
+            <button class="btn ghost" data-back>Back</button>
+          </div>
+        </article>
+        <div id="chapter-list" role="group" aria-label="Chapters"></div>
+      </div>
+    </section>
+
+    <section class="screen sheet" data-screen="howto">
+      <div class="panel wide">
+        <p class="kicker">FIELD MANUAL</p><h2 id="howto-title"></h2>
+        <figure><img id="howto-img" alt=""></figure>
+        <p id="howto-text"></p>
+        <div class="row spread">
+          <button class="btn ghost" data-back>Back</button>
+          <div class="pager"><button class="btn ghost" id="howto-prev">◀</button><span id="howto-page"></span><button class="btn ghost" id="howto-next">▶</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen sheet" data-screen="settings">
+      <div class="panel">
+        <p class="kicker">EQUIPMENT</p><h2>Settings</h2>
+        <div class="tabs" role="tablist">
+          <button data-tab="video">Display</button><button data-tab="audio">Audio</button><button data-tab="controls">Controls</button><button data-tab="game">Game</button>
+        </div>
+        <div class="tab" data-panel="video">
+          <label>Picture quality<select data-set="quality"><option value="auto">Automatic</option><option value="high">High</option><option value="balanced">Balanced</option><option value="performance">Performance</option></select></label>
+          <label>Field of view<input type="range" data-set="fov" min="60" max="90" step="1"><output></output></label>
+          <label>Brightness<input type="range" data-set="brightness" min="0.8" max="1.6" step="0.05"><output></output></label>
+          <label>Reduce flashing and motion<input type="checkbox" data-set="calm"></label>
+          <label>Full screen<button class="btn ghost" id="s-fullscreen">Toggle</button></label>
+        </div>
+        <div class="tab" data-panel="audio">
+          <label>Master volume<input type="range" data-set="master" min="0" max="1" step="0.05"><output></output></label>
+          <label>Effects<input type="range" data-set="sfx" min="0" max="1" step="0.05"><output></output></label>
+          <label>Ambience<input type="range" data-set="ambience" min="0" max="1" step="0.05"><output></output></label>
+        </div>
+        <div class="tab" data-panel="controls">
+          <label>Mouse sensitivity<input type="range" data-set="sensitivity" min="0.0008" max="0.006" step="0.0001"><output></output></label>
+          <label>Invert vertical look<input type="checkbox" data-set="invert"></label>
+          <dl class="keys">
+            <dt>W A S D</dt><dd>Move</dd><dt>Mouse / arrows</dt><dd>Look</dd><dt>Shift</dt><dd>Run</dd><dt>C</dt><dd>Crouch</dd>
+            <dt>E</dt><dd>Interact (hold at valves and masts)</dd><dt>G / right click</dt><dd>Throw bottle</dd><dt>Space</dt><dd>Hold breath in a locker</dd>
+            <dt>F</dt><dd>Flashlight</dd><dt>M</dt><dd>Map</dd><dt>TAB or J</dt><dd>Open journal (J or Esc closes)</dd><dt>ESC</dt><dd>Menu</dd>
+          </dl>
+        </div>
+        <div class="tab" data-panel="game">
+          <label>Difficulty<select data-set="difficulty"><option value="story">Story — slower, duller hearing</option><option value="normal">Normal</option><option value="hard">Hard — fast, sharp, hungry light</option></select></label>
+          <p class="note-line">Progress and settings are stored in this browser.</p>
+        </div>
+        <div class="row"><button class="btn ghost" data-back>Back</button></div>
+      </div>
+    </section>
+
+    <section class="screen sheet" data-screen="credits">
+      <div class="panel">
+        <p class="kicker">END OF FILE</p><h2>Credits</h2>
+        <p>THE HOLLOW FREQUENCY<br>Night Signals Interactive</p>
+        <p>Original code, procedural Blender art and synthesised audio. No third-party runtime libraries.</p>
+        <div class="row"><button class="btn ghost" data-back>Back</button></div>
+      </div>
+    </section>
+
+    <section class="screen sheet" data-screen="quit">
+      <div class="panel narrow">
+        <p class="kicker">CUT THE CARRIER</p><h2>Quit game?</h2>
+        <p id="quit-text">Your last checkpoint is kept.</p>
+        <div class="row"><button class="btn" id="q-yes">Quit</button><button class="btn ghost" data-back>Stay</button></div>
+      </div>
+    </section>
+
+    <section class="screen sheet" data-screen="pause">
+      <div class="panel narrow">
+        <p class="kicker">SIGNAL INTERRUPTED</p><h2>Paused</h2>
+        <p id="pause-info" class="note-line"></p>
+        <nav class="menu compact">
+          <button data-act="resume">Resume</button>
+          <button data-act="journal">Journal and objectives</button>
+          <button data-open="howto">How to play</button>
+          <button data-open="settings">Settings</button>
+          <button data-confirm="restartCheckpoint" data-ask="Return to the last checkpoint?">Restart from checkpoint</button>
+          <button data-confirm="restartChapter" data-ask="Restart this chapter? Its checkpoint will be erased.">Restart chapter</button>
+          <button data-confirm="toMenu" data-ask="Return to the main menu? Progress since the last checkpoint is lost.">Main menu</button>
+          <button data-open="quit">Quit game</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="screen sheet" data-screen="confirm">
+      <div class="panel narrow">
+        <p class="kicker">CONFIRM</p><p id="confirm-text" class="big"></p>
+        <div class="row"><button class="btn" id="c-yes">Yes</button><button class="btn ghost" data-back>No</button></div>
+      </div>
+    </section>
+
+    <section class="screen black" data-screen="brief">
+      <div class="brief">
+        <p class="kicker" id="brief-code"></p><h2 id="brief-name"></h2>
+        <div id="brief-lines"></div>
+        <p id="brief-goal"></p>
+        <button class="btn" id="brief-go">Enter</button>
+      </div>
+    </section>
+
+    <section class="screen dim" data-screen="note">
+      <article class="paper"><p class="kicker">RECOVERED DOCUMENT</p><h2 id="note-title"></h2><p id="note-body"></p><button class="btn ink" data-act="resume">Close file</button></article>
+    </section>
+
+    <section class="screen sheet" data-screen="journal">
+      <div class="panel wide">
+        <p class="kicker">CASE JOURNAL</p><h2>Objective</h2>
+        <p id="j-objective" class="big"></p>
+        <div class="journal"><nav id="j-list"></nav><article class="paper flat"><h3 id="j-title"></h3><p id="j-body"></p></article></div>
+        <div class="row"><button class="btn" data-act="resume">Back to the station</button></div>
+      </div>
+    </section>
+
+    <section class="screen dim device-screen" data-screen="breaker" role="dialog" aria-labelledby="br-title">
+      <div class="machine cabinet" tabindex="-1">
+        <header><h2 id="br-title">Restore the circuit</h2><span class="plate">RELAY CABINET R-09</span></header>
+        <p class="instruction">Each lever also trips its neighbours. All five lamps must read ON.</p>
+        <div id="levers"></div>
+        <div class="readout"><span id="br-count">0 / 5 CIRCUITS LIVE</span><span class="sticker">INSPECT BEFORE<br>ENERGISING</span></div>
+        <p class="proximity"></p>
+        <footer><span>Keys 1–5 or click</span><button class="btn ghost" data-act="closeDevice">Step away (Esc)</button></footer>
+      </div>
+    </section>
+
+    <section class="screen dim device-screen" data-screen="keypad" role="dialog" aria-labelledby="kp-title">
+      <div class="machine keybox" tabindex="-1">
+        <header><h2 id="kp-title">Enter the code</h2><span class="plate">CARRIER OVERRIDE</span></header>
+        <p class="instruction">Three digits. The console does not forgive noise.</p>
+        <div class="glass"><div id="kp-display" data-state="empty"></div></div>
+        <div id="kp-msg" role="status"></div>
+        <div id="kp-keys"></div>
+        <p class="proximity"></p>
+        <footer><span>0–9 · Enter · Backspace</span><button class="btn ghost" data-act="closeDevice">Step away (Esc)</button></footer>
+      </div>
+    </section>
+
+    <section class="screen dim device-screen" data-screen="tuner" role="dialog" aria-labelledby="tu-title">
+      <div class="machine radio" tabindex="-1">
+        <header><h2 id="tu-title">Match the waveform</h2><span class="plate">RECEIVER TYPE 4</span></header>
+        <p class="instruction">Lay your green trace over the red carrier and hold it there.</p>
+        <div class="glass"><canvas id="dial" width="560" height="54"></canvas><canvas id="scope" width="560" height="150"></canvas></div>
+        <label>Frequency <kbd>A</kbd><kbd>D</kbd><input type="range" id="t-freq" min="0" max="100" step="1"></label>
+        <label>Amplitude <kbd>S</kbd><kbd>W</kbd><input type="range" id="t-amp" min="0" max="100" step="1"></label>
+        <div class="readout"><i class="lamp" id="t-lamp"></i><span id="t-state">NO LOCK</span><i class="bar wide"><b id="t-signal"></b></i></div>
+        <p class="proximity"></p>
+        <footer><span>Drag, A/D and W/S, or arrows</span><button class="btn ghost" data-act="closeDevice">Step away (Esc)</button></footer>
+      </div>
+    </section>
+
+    <section class="screen black" data-screen="dead">
+      <div class="brief">
+        <p class="kicker red">CARRIER LOST</p><h2 id="dead-title"></h2>
+        <p id="dead-tip"></p>
+        <nav class="menu compact center">
+          <button id="d-checkpoint" data-act="restartCheckpoint">Continue from checkpoint</button>
+          <button data-act="restartChapter">Restart chapter</button>
+          <button data-act="toMenu">Main menu</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="screen black" data-screen="won">
+      <div class="brief">
+        <p class="kicker" id="won-code"></p><h2 id="won-title"></h2>
+        <div id="won-rank"></div>
+        <dl id="won-stats"></dl>
+        <p class="note-line">Rank: S never chased and never answered the line · A chased once at most · B up to three times · C more.</p>
+        <div class="row center"><button class="btn" id="won-next">Next chapter</button><button class="btn ghost" data-act="toMenu">Main menu</button></div>
+      </div>
+    </section>
+  </main>
+  <script src="game.min.js"></script>
+</body>
+</html>
