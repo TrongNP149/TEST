@@ -7,6 +7,7 @@
   <meta name="description" content="The Hollow Frequency — an offline first-person psychological horror game in three chapters.">
   <title>THE HOLLOW FREQUENCY</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.min.css">
 </head>
 <body>
@@ -29,18 +30,18 @@
       <div id="h-countdown" hidden></div>
       <div id="h-eye" hidden><span></span><i><b id="h-eye-fill"></b></i></div>
       <section class="h-left">
-        <div id="h-status">BREATHING NORMAL</div>
-        <div class="h-row"><span>STAMINA</span><i class="bar"><b id="h-stamina"></b></i></div>
-        <div class="h-row"><span>NOISE</span><i id="h-noise" class="pips"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i></div>
-        <div id="h-stance">STANDING</div>
+        <div id="h-status"></div>
+        <div class="h-row" id="h-stamina-row" hidden><span>STAMINA</span><i class="bar"><b id="h-stamina"></b></i></div>
+        <div class="h-row" id="h-noise-row" hidden><span>NOISE</span><i id="h-noise" class="pips"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i></div>
+        <div id="h-stance" hidden>CROUCHING</div>
       </section>
       <section class="h-right">
         <div class="h-row"><span id="h-light">LIGHT ON</span><i class="bar"><b id="h-battery"></b></i></div>
-        <div class="h-row"><span>BOTTLES [G]</span><i id="h-bottles" class="bottles"><b></b><b></b><b></b></i></div>
-        <div class="h-keys">C crouch · F light · M map · TAB journal · ESC menu</div>
+        <div class="h-row" id="h-bottle-row" hidden><span>BOTTLES [G]</span><i id="h-bottles" class="bottles"><b></b><b></b><b></b></i></div>
       </section>
       <div id="h-prompt" hidden><kbd>E</kbd><span id="h-prompt-text"></span><i id="h-hold"><b></b></i></div>
       <div id="h-cross"></div>
+      <div id="h-aim" hidden>RELEASE TO THROW</div>
       <div id="h-toast" role="status"></div>
       <div id="h-map" hidden><header>FACILITY SCHEMATIC <span>M</span></header><canvas id="map-canvas" width="384" height="352"></canvas></div>
       <div id="h-locker" hidden>
@@ -53,36 +54,37 @@
     <div id="flash"></div>
 
     <section class="screen" data-screen="menu">
-      <header class="brand">NIGHT SIGNALS <span>/ INCIDENT 09</span></header>
       <div class="menu-column">
-        <p class="kicker">A FIRST-PERSON PSYCHOLOGICAL HORROR GAME</p>
         <h1><span>THE HOLLOW</span><em>Frequency</em></h1>
         <nav class="menu">
-          <button id="m-continue" hidden>Continue <small id="m-continue-info"></small></button>
-          <button id="m-new" data-open="chapters" disabled>Loading station…</button>
+          <button id="m-new" data-open="chapters" disabled>Loading…</button>
           <button data-open="howto">How to play</button>
           <button data-open="settings">Settings</button>
-          <button data-open="credits">Credits</button>
-          <button data-open="quit">Quit game</button>
+          <button data-open="quit">Quit</button>
         </nav>
       </div>
-      <footer><span>Headphones recommended. Contains flashing images and sudden loud sounds — both can be reduced in Settings.</span><span id="m-build"></span></footer>
+      <footer><span>Headphones recommended · Flashing images and sudden loud sounds</span><span id="m-build"></span></footer>
     </section>
 
     <section class="screen archive" data-screen="chapters" aria-labelledby="ch-heading">
-      <div id="ch-backdrop" aria-hidden="true"><img id="ch-bg" alt=""><i class="shade"></i><i class="static"></i></div>
+      <div id="ch-backdrop" aria-hidden="true"><img id="ch-bg" alt=""><i class="shade"></i><i class="blood"></i><i class="static"></i></div>
       <div class="archive-body">
-        <header><p class="kicker">CLASSIFIED / INCIDENT 09</p><h2 id="ch-heading">Incident archive</h2></header>
+        <header><button class="back" data-back>‹ Back</button><h2 id="ch-heading">Chapters</h2></header>
         <article id="ch-detail" aria-live="polite">
           <p class="kicker" id="ch-code"></p>
           <h3 id="ch-title"></h3>
           <p id="ch-state" class="stamp"></p>
           <p id="ch-hook"></p>
           <p id="ch-record" class="note-line"></p>
+          <div id="ch-diff" role="radiogroup" aria-label="Difficulty">
+            <button role="radio" data-diff="story">Story</button>
+            <button role="radio" data-diff="normal">Normal</button>
+            <button role="radio" data-diff="hard">Hard</button>
+          </div>
+          <p id="ch-diff-note" class="note-line"></p>
           <div class="row">
-            <button class="btn" id="ch-start">Start chapter</button>
-            <button class="btn ghost" id="ch-continue">Continue checkpoint</button>
-            <button class="btn ghost" data-back>Back</button>
+            <button class="btn" id="ch-start">Start</button>
+            <button class="btn ghost" id="ch-continue">Continue</button>
           </div>
         </article>
         <div id="chapter-list" role="group" aria-label="Chapters"></div>
@@ -91,7 +93,7 @@
 
     <section class="screen sheet" data-screen="howto">
       <div class="panel wide">
-        <p class="kicker">FIELD MANUAL</p><h2 id="howto-title"></h2>
+        <h2 id="howto-title"></h2>
         <figure><img id="howto-img" alt=""></figure>
         <p id="howto-text"></p>
         <div class="row spread">
@@ -103,9 +105,9 @@
 
     <section class="screen sheet" data-screen="settings">
       <div class="panel">
-        <p class="kicker">EQUIPMENT</p><h2>Settings</h2>
+        <h2>Settings</h2>
         <div class="tabs" role="tablist">
-          <button data-tab="video">Display</button><button data-tab="audio">Audio</button><button data-tab="controls">Controls</button><button data-tab="game">Game</button>
+          <button data-tab="video">Display</button><button data-tab="audio">Audio</button><button data-tab="controls">Controls</button><button data-tab="about">About</button>
         </div>
         <div class="tab" data-panel="video">
           <label>Picture quality<select data-set="quality"><option value="auto">Automatic</option><option value="high">High</option><option value="balanced">Balanced</option><option value="performance">Performance</option></select></label>
@@ -128,26 +130,20 @@
             <dt>F</dt><dd>Flashlight</dd><dt>M</dt><dd>Map</dd><dt>TAB or J</dt><dd>Open journal (J or Esc closes)</dd><dt>ESC</dt><dd>Menu</dd>
           </dl>
         </div>
-        <div class="tab" data-panel="game">
-          <label>Difficulty<select data-set="difficulty"><option value="story">Story — slower, duller hearing</option><option value="normal">Normal</option><option value="hard">Hard — fast, sharp, hungry light</option></select></label>
-          <p class="note-line">Progress and settings are stored in this browser.</p>
+        <div class="tab" data-panel="about">
+          <p><strong>THE HOLLOW FREQUENCY</strong><br>Night Signals Interactive</p>
+          <p class="note-line">Code, models, materials and synthesised sound made for this game.<br>
+          Voice logs: Kokoro-82M speech model (Apache License 2.0).<br>
+          Handwriting: Reenie Beanie by James Grieshaber (SIL Open Font License 1.1).</p>
+          <p class="note-line">Progress, checkpoints and settings are stored in this browser.</p>
         </div>
-        <div class="row"><button class="btn ghost" data-back>Back</button></div>
-      </div>
-    </section>
-
-    <section class="screen sheet" data-screen="credits">
-      <div class="panel">
-        <p class="kicker">END OF FILE</p><h2>Credits</h2>
-        <p>THE HOLLOW FREQUENCY<br>Night Signals Interactive</p>
-        <p>Original code, procedural Blender art and synthesised audio. No third-party runtime libraries.</p>
         <div class="row"><button class="btn ghost" data-back>Back</button></div>
       </div>
     </section>
 
     <section class="screen sheet" data-screen="quit">
       <div class="panel narrow">
-        <p class="kicker">CUT THE CARRIER</p><h2>Quit game?</h2>
+        <h2>Quit game?</h2>
         <p id="quit-text">Your last checkpoint is kept.</p>
         <div class="row"><button class="btn" id="q-yes">Quit</button><button class="btn ghost" data-back>Stay</button></div>
       </div>
@@ -155,46 +151,55 @@
 
     <section class="screen sheet" data-screen="pause">
       <div class="panel narrow">
-        <p class="kicker">SIGNAL INTERRUPTED</p><h2>Paused</h2>
+        <h2>Paused</h2>
         <p id="pause-info" class="note-line"></p>
         <nav class="menu compact">
           <button data-act="resume">Resume</button>
-          <button data-act="journal">Journal and objectives</button>
-          <button data-open="howto">How to play</button>
           <button data-open="settings">Settings</button>
-          <button data-confirm="restartCheckpoint" data-ask="Return to the last checkpoint?">Restart from checkpoint</button>
-          <button data-confirm="restartChapter" data-ask="Restart this chapter? Its checkpoint will be erased.">Restart chapter</button>
           <button data-confirm="toMenu" data-ask="Return to the main menu? Progress since the last checkpoint is lost.">Main menu</button>
-          <button data-open="quit">Quit game</button>
         </nav>
       </div>
     </section>
 
     <section class="screen sheet" data-screen="confirm">
       <div class="panel narrow">
-        <p class="kicker">CONFIRM</p><p id="confirm-text" class="big"></p>
+        <p id="confirm-text" class="big"></p>
         <div class="row"><button class="btn" id="c-yes">Yes</button><button class="btn ghost" data-back>No</button></div>
       </div>
     </section>
 
     <section class="screen black" data-screen="brief">
-      <div class="brief">
-        <p class="kicker" id="brief-code"></p><h2 id="brief-name"></h2>
+      <div class="brief story">
+        <h2 id="brief-code"></h2><h3 id="brief-name"></h3>
         <div id="brief-lines"></div>
-        <p id="brief-goal"></p>
         <button class="btn" id="brief-go">Enter</button>
       </div>
     </section>
 
-    <section class="screen dim" data-screen="note">
-      <article class="paper"><p class="kicker">RECOVERED DOCUMENT</p><h2 id="note-title"></h2><p id="note-body"></p><button class="btn ink" data-act="resume">Close file</button></article>
+    <section class="screen dim" data-screen="guide" role="dialog" aria-labelledby="g-title">
+      <div class="guide">
+        <button class="x" data-act="closeGuide" aria-label="Close">✕</button>
+        <h2 id="g-title"></h2>
+        <div id="g-cards"></div>
+      </div>
+    </section>
+
+    <section class="screen dim" data-screen="note" role="dialog" aria-labelledby="note-title">
+      <article class="doc" id="note-doc">
+        <button class="x" data-act="resume" aria-label="Close">✕</button>
+        <div id="note-deck" hidden><i class="reel"></i><span id="note-rec">▶ PLAYING</span><i class="reel"></i></div>
+        <h2 id="note-title"></h2>
+        <p id="note-body"></p>
+        <p id="note-digit" hidden></p>
+        <button class="btn ghost" id="note-replay" hidden>Play again</button>
+      </article>
     </section>
 
     <section class="screen sheet" data-screen="journal">
       <div class="panel wide">
-        <p class="kicker">CASE JOURNAL</p><h2>Objective</h2>
+        <h2>Journal</h2>
         <p id="j-objective" class="big"></p>
-        <div class="journal"><nav id="j-list"></nav><article class="paper flat"><h3 id="j-title"></h3><p id="j-body"></p></article></div>
+        <div class="journal"><nav id="j-list"></nav><article class="paper flat"><h3 id="j-title"></h3><p id="j-body"></p><button class="btn ink" id="j-play" hidden>Play recording</button></article></div>
         <div class="row"><button class="btn" data-act="resume">Back to the station</button></div>
       </div>
     </section>
@@ -237,7 +242,7 @@
 
     <section class="screen black" data-screen="dead">
       <div class="brief">
-        <p class="kicker red">CARRIER LOST</p><h2 id="dead-title"></h2>
+        <h2 id="dead-title"></h2>
         <p id="dead-tip"></p>
         <nav class="menu compact center">
           <button id="d-checkpoint" data-act="restartCheckpoint">Continue from checkpoint</button>
